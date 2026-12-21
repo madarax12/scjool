@@ -1,1 +1,65 @@
+name: Update School Schedule
+
+on:
+  schedule:
+    # Время в GitHub Actions указывается в UTC (Красноярск = UTC+7):
+    - cron: "15 0 * * *"   # 07:15 по Красноярску (утренние замены)
+    - cron: "30 7 * * *"   # 14:30 по Красноярску (днём)
+    - cron: "30 10 * * *"  # 17:30 по Красноярску (основная публикация на завтра)
+    - cron: "30 13 * * *"  # 20:30 по Красноярску (вечерняя проверка обновлений)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Игнорировать кэш и принудительно обновить через Gemini API"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-school-schedule
+  cancel-in-progress: false
+
+jobs:
+  update-schedule:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Parse latest schedule
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET_CLASS: ${{ vars.TARGET_CLASS || '9Б' }}
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            python parse_schedule.py --force
+          else
+            python parse_schedule.py
+          fi
+
+      - name: Commit and push schedule.json if changed
+        run: |
+          if [ -z "$(git status --porcelain schedule.json)" ]; then
+            echo "schedule.json не изменился — коммит не требуется."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add schedule.json
+          git commit -m "chore: update schedule"
+          git push
 
