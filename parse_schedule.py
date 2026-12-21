@@ -28,7 +28,7 @@ from urllib3.util.retry import Retry
 DEFAULT_SITE_URL = "https://stime78.ru"
 DEFAULT_TARGET_CLASS = "9Б"
 DEFAULT_OUTPUT_PATH = "schedule.json"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 KRASNOYARSK_TZ = timezone(timedelta(hours=7))
 HTTP_TIMEOUT = (10, 30)  # (connect_timeout, read_timeout) в секундах
