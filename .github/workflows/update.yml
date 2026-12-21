@@ -2,9 +2,13 @@ name: Update School Schedule
 
 on:
   schedule:
-   # Каждые полчаса с 18:00 до 22:30 по Красноярску (UTC+7):
-    - cron: "0,30 18-22 * * *"
-      timezone: "Asia/Krasnoyarsk"
+# 18:00–22:30 и 06:00–08:00 по Красноярску (UTC+7):
+- cron: "0,30 18-22 * * *"
+  timezone: "Asia/Krasnoyarsk"
+- cron: "0,30 6-7 * * *"
+  timezone: "Asia/Krasnoyarsk"
+- cron: "0 8 * * *"
+  timezone: "Asia/Krasnoyarsk"
   workflow_dispatch:
     inputs:
       force:
